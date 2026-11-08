@@ -1,13 +1,13 @@
-# LexITanon – Python-Client und Beispiele
+# LexITanon - Python-Client und Beispiele
 
-[LexITanon](https://lexitanon.com) pseudonymisiert und schwärzt juristische Dokumente – Urteile, Beschlüsse,
-Schriftsätze – **vollständig auf Ihrem eigenen Server**, ohne Cloud. Dieses Projekt enthält eine
+[LexITanon](https://lexitanon.com) pseudonymisiert und schwärzt juristische Dokumente - Urteile, Beschlüsse,
+Schriftsätze - **vollständig auf Ihrem eigenen Server**, ohne Cloud. Dieses Projekt enthält eine
 Python-Bibliothek für die REST-Schnittstelle von LexITanon sowie Beispiele für typische Aufgaben in der
 Kanzlei-IT: einzelne Texte und PDFs, ganze Ordner, Eingangsordner für ein Dokumentenmanagementsystem und
 die Überwachung des Servers.
 
 - nur die Python-Standardbibliothek (keine weiteren Pakete), Python 3.9 oder neuer, Windows, Linux, macOS
-- die Bibliothek verbindet sich ausschließlich mit Ihrem LexITanon-Server – Ihre Dokumente gehen nirgendwo
+- die Bibliothek verbindet sich ausschließlich mit Ihrem LexITanon-Server - Ihre Dokumente gehen nirgendwo
   anders hin
 - die REST-Schnittstelle gehört zur **Server-Ausgabe** von LexITanon
   ([Ausgaben und Preise](https://lexitanon.com/preise/))
@@ -102,7 +102,7 @@ python examples/02_pdf.py examples/Musterurteil.pdf
 ## Hinweise
 
 - **Jedes Ergebnis prüfen:** LexITanon ist ein Hilfsmittel. Wie jedes automatische Verfahren kann es Angaben
-  übersehen oder zu viel ersetzen – siehe [Benutzerhandbuch](https://lexitanon.com/handbuch/), Kapitel „Grenzen
+  übersehen oder zu viel ersetzen - siehe [Benutzerhandbuch](https://lexitanon.com/handbuch/), Kapitel „Grenzen
   und Hinweise“.
 - **Netzwerk:** LexITanon fragt derzeit keine Anmeldung ab und überträgt im Netzwerk unverschlüsselt (HTTP).
   Geben Sie es nur in einem vertrauenswürdigen internen Netz frei.
