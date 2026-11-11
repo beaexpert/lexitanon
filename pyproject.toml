@@ -27,6 +27,7 @@ Documentation = "https://lexitanon.com/handbuch/"
 [project.scripts]
 lexitanon-client = "lexitanon.cli:main"
 lexitanon-mcp = "lexitanon.mcp:main"
+lexitanon = "lexitanon.mcp:main"   # = lexitanon-mcp; "uvx lexitanon" (MCP registry) runs the command named like the package
 
 [tool.setuptools.packages.find]
 where = ["src"]

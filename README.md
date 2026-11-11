@@ -18,8 +18,10 @@ die Überwachung des Servers.
 ## Installation
 
 ```
-pip install "git+https://gitlab.com/beaexpert/lexitanon.git"
+pip install lexitanon
 ```
+
+oder direkt aus diesem Projekt: `pip install "git+https://gitlab.com/beaexpert/lexitanon.git"`
 
 ## Schnellstart
 
@@ -172,6 +174,22 @@ starten:
 }
 ```
 
+Mit [uv](https://docs.astral.sh/uv/) ohne vorherige Installation (`uvx` lädt das Paket `lexitanon` von PyPI):
+
+```json
+{
+  "mcpServers": {
+    "lexitanon": {
+      "command": "uvx",
+      "args": ["lexitanon"],
+      "env": {
+        "LEXITANON_URL": "http://127.0.0.1:8471"
+      }
+    }
+  }
+}
+```
+
 Unter Windows, mit Python statt des Befehls:
 
 ```json
@@ -189,8 +207,8 @@ Unter Windows, mit Python statt des Befehls:
 }
 ```
 
-**Andere MCP-Programme und eigene Agenten:** Transport `stdio`, Befehl `lexitanon-mcp` (oder `python -m
-lexitanon.mcp`), die Umgebungsvariablen wie oben. Viele Programme übernehmen den Block `mcpServers` von oben
+**Andere MCP-Programme und eigene Agenten:** Transport `stdio`, Befehl `lexitanon-mcp` (gleichwertig: `lexitanon`,
+`uvx lexitanon` oder `python -m lexitanon.mcp`), die Umgebungsvariablen wie oben. Viele Programme übernehmen den Block `mcpServers` von oben
 unverändert. Wer das Protokoll selbst spricht: JSON-RPC 2.0, eine Nachricht je Zeile (UTF-8), Protokollversionen
 2024-11-05 bis 2025-11-25, z. B.
 

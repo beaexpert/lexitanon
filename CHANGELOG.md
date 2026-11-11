@@ -2,7 +2,7 @@
 
 ## 0.2.0 (2026-11-11)
 
-- Neu: MCP-Server `lexitanon-mcp` (auch `python -m lexitanon.mcp`) für KI-Assistenten wie Claude Desktop, andere
+- Neu: MCP-Server `lexitanon-mcp` (auch `lexitanon`, `uvx lexitanon` oder `python -m lexitanon.mcp`) für KI-Assistenten wie Claude Desktop, andere
   MCP-Programme und eigene Agenten: Werkzeuge `pseudonymisieren_text`, `datei_pseudonymisieren`, `kategorien` und
   `server_info`. Model Context Protocol über stdio (Protokollversionen 2024-11-05 bis 2025-11-25), nur die
   Python-Standardbibliothek. Originalwerte gehen nie an den KI-Assistenten zurück; die Eingabedatei wird nie
