@@ -92,6 +92,8 @@ lexitanon-client folder eingang/ ausgang/ --workers 4
 
 ## KI-Assistenten anbinden (MCP)
 
+<!-- mcp-name: com.lexitanon/lexitanon-mcp -->
+
 `lexitanon-mcp` ist ein MCP-Server (Model Context Protocol) für KI-Assistenten - Claude Desktop, andere
 MCP-fähige Programme oder eigene Agenten der Kanzlei. Der Assistent kann damit Dokumente über **Ihren**
 LexITanon-Server pseudonymisieren oder schwärzen und arbeitet danach nur mit dem Ergebnis: Statt
