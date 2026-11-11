@@ -57,6 +57,24 @@ class ClientTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.lx.redact_text("x", replacement="schwarz")
 
+    def test_numbering_and_dates(self):
+        r = self.lx.redact_text("Max Mustermann, 3. Mai 1980", numbering=True, dates="shift", date_shift_days=-14)
+        self.assertEqual(json.loads(self.state.requests[-1]["body"]),
+                         {"text": "Max Mustermann, 3. Mai 1980", "numbering": True, "dates": "shift", "date_shift_days": -14})
+        self.assertEqual(r.redacted, "[NAME_1], 10. Mai 1980")
+        self.assertEqual(r.date_shift_days, -14)
+        self.lx.redact_text("Berlin", dates="replace")
+        self.assertEqual(json.loads(self.state.requests[-1]["body"]), {"text": "Berlin"})
+        for kwargs in ({"numbering": True, "replacement": "block"}, {"dates": "heute"}, {"date_shift_days": 7},
+                       {"dates": "shift", "date_shift_days": 0}, {"dates": "shift", "date_shift_days": 4000}):
+            with self.assertRaises(ValueError, msg=kwargs):
+                self.lx.redact_text("x", **kwargs)
+        src = self.tmp / "a.txt"
+        src.write_text("Max Mustermann, 3. Mai 1980", encoding="utf-8")
+        r = self.lx.redact_file(src, self.tmp / "a_out.txt", "txt", dates="shift")
+        self.assertEqual(r.date_shift_days, 7, "from the status of the job")
+        self.assertEqual((self.tmp / "a_out.txt").read_text(encoding="utf-8"), "[NAME], 10. Mai 1980")
+
     def test_errors_carry_code_and_message(self):
         with self.assertRaises(lexitanon.BadRequest) as cm:
             self.lx.redact_text("x", groups=["nope"])

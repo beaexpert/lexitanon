@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lexitanon"
-version = "0.1.0"
+version = "0.2.0"
 description = "Python client for the REST API of LexITanon: pseudonymize and redact legal documents on your own server"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [{ name = "be next GmbH" }]
-keywords = ["pseudonymization", "redaction", "anonymization", "legal", "GDPR", "DSGVO", "LexITanon"]
+keywords = ["pseudonymization", "redaction", "anonymization", "legal", "GDPR", "DSGVO", "LexITanon", "MCP",
+            "Model Context Protocol"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
@@ -25,6 +26,7 @@ Documentation = "https://lexitanon.com/handbuch/"
 
 [project.scripts]
 lexitanon-client = "lexitanon.cli:main"
+lexitanon-mcp = "lexitanon.mcp:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

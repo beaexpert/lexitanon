@@ -1,5 +1,6 @@
 """A small stand-in for the LexITanon REST API (tests only): the same addresses, answers and errors, with
-a trivial "recognition" (it replaces Max Mustermann, 3. Mai 1980 and Berlin)."""
+a trivial "recognition" (it replaces Max Mustermann, 3. Mai 1980 and Berlin) and the options numbering and
+dates of LexITanon 0.5."""
 from __future__ import annotations
 
 import json
@@ -15,16 +16,38 @@ GROUPS = ["personen", "organisationen", "orte", "datum", "aktenzeichen", "kontak
           "gesundheit"]
 
 
-def redact(text: str, groups: List[str], replacement: str) -> Dict[str, Any]:
+DATES = {"keep": None, "month": "Mai 1980", "shift": "10. Mai 1980"}   # the stand-in's date modes for 3. Mai 1980
+
+
+def redact(text: str, groups: List[str], replacement: str, numbering: bool = False, dates: str = "replace",
+           date_shift_days: Any = None) -> Dict[str, Any]:
     findings, out, pos = [], "", 0
     hits = sorted((text.find(w), w, g, l, r) for w, g, l, r in KNOWN if w in text and g in groups)
     for start, word, group, label, rep in hits:
-        rep = "█" * len(word) if replacement == "block" else rep
+        if group == "datum" and dates != "replace":
+            if DATES[dates] is None:
+                continue
+            rep = DATES[dates]
+        elif replacement == "block":
+            rep = "█" * len(word)
+        elif numbering:
+            rep = rep[:-1] + "_1]"
         out += text[pos:start] + rep
         pos = start + len(word)
         findings.append({"start": start, "end": pos, "group": group, "key": group, "label": label,
                          "original": word, "replacement": rep})
-    return {"redacted": out + text[pos:], "findings": findings, "warnings": [], "text": text}
+    res = {"redacted": out + text[pos:], "findings": findings, "warnings": [], "text": text}
+    if dates == "shift":
+        res["date_shift_days"] = date_shift_days or 7
+    if dates == "month":
+        res["warnings"].append("1 Datumsangabe ohne genauen Tag wurde wie bisher ersetzt.")
+    return res
+
+
+def redact_options(opts: Dict[str, Any], groups: List[str]) -> Dict[str, Any]:
+    return {"groups": opts.get("groups", groups), "replacement": opts.get("replacement", "label"),
+            "numbering": bool(opts.get("numbering", False)), "dates": opts.get("dates", "replace"),
+            "date_shift_days": opts.get("date_shift_days")}
 
 
 class State:
@@ -74,7 +97,12 @@ class Handler(BaseHTTPRequestHandler):
         s.requests.append({"method": "GET", "path": self.path})
         if path == "/api/v1/info":
             return self.send(200, {"name": "LexITanon", "version": "0.2.2", "edition": "server",
-                                   "license": {"status": "valid" if s.licence_ok else "invalid"}})
+                                   "model": {"release": "1.3.3", "labels": 37, "notice": "Copyright"},
+                                   "rules": {"version": "4", "sha256": "00"},
+                                   "license": {"status": "valid" if s.licence_ok else "invalid", "code": "ok",
+                                               "licence_key": "LXK-•••••-•••••-ABCDE", "customer": "Kanzlei Muster",
+                                               "machine_id": "LXM1-SECRET", "edition": "server"},
+                                   "limits": {"max_upload_mb": 150}})
         if path == "/api/v1/settings":
             return self.send(200, {"groups": [{"id": g, "name": g.title(), "placeholders": "", "default": True} for g in GROUPS]})
         parts = path.split("/")
@@ -92,6 +120,9 @@ class Handler(BaseHTTPRequestHandler):
                     body["error"] = {"code": "no_text_layer", "message": "Das PDF hat keine Textebene.", "status": 422}
                 else:
                     body["findings"] = job["result"]["findings"]
+                    body["pages"] = 1
+                    if "date_shift_days" in job["result"]:   # as LexITanon: in the status, not in the result JSON
+                        body["date_shift_days"] = job["result"]["date_shift_days"]
                 return self.send(200, body)
             if job["status"] != "done":
                 return self.error(409, "not_ready", "Der Auftrag ist noch nicht fertig.")
@@ -100,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, b"%PDF-1.7\n" + job["result"]["redacted"].encode() + b"\n%%EOF", "application/pdf")
             if fmt == "txt":
                 return self.send(200, job["result"]["redacted"].encode(), "text/plain; charset=utf-8")
-            return self.send(200, job["result"])
+            return self.send(200, {k: v for k, v in job["result"].items() if k != "date_shift_days"})
         self.error(404, "not_found", "Unbekannte Adresse.")
 
     def do_POST(self) -> None:
@@ -118,7 +149,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.error(400, "bad_options", f"Unbekannte Gruppe in groups: {bad[0]}")
             if not b.get("text"):
                 return self.error(400, "empty_text", "Der Text ist leer.")
-            return self.send(200, redact(b["text"], groups, b.get("replacement", "label")))
+            return self.send(200, redact(b["text"], **redact_options(b, GROUPS)))
         if self.path == "/api/v1/jobs":
             msg = BytesParser(policy=HTTP).parsebytes(b"Content-Type: " + self.headers["Content-Type"].encode() + b"\r\n\r\n" + raw)
             fields = {p.get_param("name", header="content-disposition"): p for p in msg.iter_parts()}
@@ -129,7 +160,7 @@ class Handler(BaseHTTPRequestHandler):
                 s.counter += 1
                 job_id = f"{s.counter:032x}"
             s.jobs[job_id] = {"status": "queued", "filename": f.get_filename(), "fail": "KEINE-TEXTEBENE" in text,
-                              "options": opts, "result": redact(text, opts.get("groups", GROUPS), opts.get("replacement", "label"))}
+                              "options": opts, "result": redact(text, **redact_options(opts, GROUPS))}
             return self.send(202, {"job_id": job_id, "status": "queued", "queue_position": 1})
         self.error(404, "not_found", "Unbekannte Adresse.")
 

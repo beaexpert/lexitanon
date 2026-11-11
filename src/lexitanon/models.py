@@ -33,11 +33,14 @@ class Result:
     findings: List[Finding]
     warnings: List[str] = field(default_factory=list)
     text: str = ""
+    date_shift_days: Optional[int] = None   # only with dates="shift": the shift used, in days
 
     @classmethod
     def from_json(cls, j: Dict[str, Any]) -> "Result":
+        shift = j.get("date_shift_days")
         return cls(redacted=str(j.get("redacted", "")), findings=[Finding.from_json(f) for f in j.get("findings", [])],
-                   warnings=[str(w) for w in j.get("warnings", [])], text=str(j.get("text", "")))
+                   warnings=[str(w) for w in j.get("warnings", [])], text=str(j.get("text", "")),
+                   date_shift_days=int(shift) if isinstance(shift, (int, float)) and not isinstance(shift, bool) else None)
 
     def count_by_group(self) -> Dict[str, int]:
         """number of findings per kind of data, e.g. {"personen": 12, "datum": 7}"""
@@ -74,15 +77,20 @@ class JobStatus:
     pages: Optional[int] = None
     findings: Optional[List[Finding]] = None
     error: Optional[Dict[str, Any]] = None
+    warnings: List[str] = field(default_factory=list)
+    date_shift_days: Optional[int] = None
     raw: Dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     @classmethod
     def from_json(cls, j: Dict[str, Any]) -> "JobStatus":
         f = j.get("findings")
+        shift = j.get("date_shift_days")
         return cls(job_id=str(j["job_id"]), status=str(j.get("status", "")), filename=str(j.get("filename", "")),
                    queue_position=j.get("queue_position"), seconds=j.get("seconds"), pages=j.get("pages"),
                    findings=[Finding.from_json(x) for x in f] if isinstance(f, list) else None,
-                   error=j.get("error"), raw=j)
+                   error=j.get("error"), warnings=[str(w) for w in j.get("warnings", []) or []],
+                   date_shift_days=int(shift) if isinstance(shift, (int, float)) and not isinstance(shift, bool) else None,
+                   raw=j)
 
     @property
     def finished(self) -> bool:

@@ -9,3 +9,4 @@ test:
     - python -m unittest discover -s tests -v
     - pip install --quiet .
     - lexitanon-client --version
+    - lexitanon-mcp --version

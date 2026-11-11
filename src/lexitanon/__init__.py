@@ -15,7 +15,7 @@ from .errors import (BadRequest, Busy, ConnectionFailed, FileTooLarge, Forbidden
                      LicenceRequired, NoTextLayer, NotFound, NotReady, SessionOnly, Timeout, UnsupportedFile)
 from .models import Finding, Group, JobStatus, Result
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = ["Client", "Job", "Result", "Finding", "Group", "JobStatus", "LexITanonError", "ConnectionFailed",
            "BadRequest", "SessionOnly", "LicenceRequired", "Forbidden", "NotFound", "NotReady", "FileTooLarge",
